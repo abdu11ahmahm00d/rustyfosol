@@ -1,82 +1,86 @@
-# RustyFosol — Round 1 frontend prototype
+# RustyFosol
 
-A static, click-through prototype of RustyFosol: a loss-verification grid for Bangladesh's
-aggregation centres. Built for Aethermind 2026, Round 1, by **SynthHeads** (registration AM26-0173).
+Up to 40% of Bangladesh's vegetables rot after harvest.
 
-The app walks through seven screens — intake, risk score, loss verification, buyer match, route,
-programme impact, and the donor report. All operational data is simulated. There is **no backend,
-no database, no authentication, and no AI model**. The only network requests are the page's own
-assets and the local WebAssembly engine.
+RustyFosol turns every batch at an aggregation centre into evidence: an auditable loss range, a risk flag, and a buyer route. In Bangla. Offline first. Every weight shown on screen.
 
-## Run it
+**[Open the live demo →](https://rustyfosol.vercel.app)**
+
+## Quickstart
 
 ```bash
 npm install
-npm run build:engine   # optional: rebuild the Rust/WASM engine (needs cargo + wasm32 target)
 npm run dev
 ```
 
+Build and preview:
+
 ```bash
-npm run build          # typecheck + production build to dist/
-npm run preview        # serve the production build
+npm run build
+npm run preview
 ```
 
-The prebuilt `public/engine.wasm` is committed so `npm run build` works without a Rust toolchain.
-If the WASM file cannot load, the app falls back to a JavaScript mirror of the same rules and says so
-on the risk screen and in the footer.
+Rebuild the Rust engine. Needs `cargo` and the `wasm32-unknown-unknown` target:
 
-## The Rust part
+```bash
+rustup target add wasm32-unknown-unknown
+npm run build:engine
+```
 
-`engine/` is a small Rust crate compiled to `wasm32-unknown-unknown`:
+`public/engine.wasm` ships in the repo, so a plain build works without Rust installed.
 
-- `risk_score` — deterministic score from six inputs, with published weights.
-- `reason_bits` — a bitmask naming which thresholds were crossed.
-- `loss_low` / `loss_high` — the published 25%–40% band adjusted by risk.
-- `exposure_kg` — kilograms sitting at the upper edge of the range.
-- `buyer_score` — grade gate, distance decay, cold-chain penalty.
-- Per-factor point functions, so the interface shows the exact numbers the engine used.
+## One batch, seven screens
 
-No model weights, no inference, no network. `scripts/build-engine.mjs` compiles and copies the
-module into `public/engine.wasm`.
+1. **Intake.** Weigh it, grade it, log the storage days. Scale and camera capture, Bangla voice prompts.
+2. **Risk.** Six inputs, one score. The weights sit next to the result.
+3. **Verification.** Measured loss, the published band, and every step of the maths.
+4. **Buyer match.** Grade, distance, cold-chain slot. The rule is named in plain language.
+5. **Route.** The batch's path across the centre network.
+6. **Impact.** Batches monitored, kilograms at the top of the range, lots that need action.
+7. **Report.** CSV, JSON, or print, ready for the donor pack.
 
-## What is real
+## The engine
 
-- Seven measured drying-loss rows from the PHLIL Bangladesh dataset. Harvard Dataverse (IFPRI),
-  DOI `10.7910/DVN/5ECY83`, licence CC0 1.0, retrieved 2026-11-28. These are rice drying trials,
-  not aggregation-centre fruit and vegetable lots.
-- The 25% to over 40% post-harvest loss band for fruit and vegetables, published by WFP Bangladesh
-  and hosted by the Centre for Policy Dialogue (2025).
-- The quoted network footprint: 62 aggregation centres in Cox's Bazar and 4 in Kurigram, from WFP
-  and FAO programme material.
-- The scoring engine and every weight shown on screen.
+The scoring layer is Rust, compiled to WebAssembly. No model file, no inference, no network call. Fixed weights you can check by hand.
 
-## What is simulated
+- `risk_score` reads grade, moisture, storage days, temperature, humidity, and price index.
+- `reason_bits` returns a bitmask, so the interface names each factor that moved the score.
+- `loss_low` and `loss_high` scale the published band by risk.
+- `exposure_kg` counts the kilograms sitting at the top of that range.
+- `buyer_score` gates on grade, decays with distance, and penalises a missing cold-chain slot.
 
-Scale, camera, sensors and all readings; the five buyers, distances, cold-chain slots and match
-scores; every route, travel time and map position (the map is schematic, not geographic); the
-eight-week trend; the offline queue; grade and storage-day inputs.
+Every number on screen comes from these functions. Read them in `engine/src/lib.rs`.
 
-## What is deliberately absent
+If the module fails to load, a JavaScript mirror of the same rules takes over, and the interface says which one is running.
 
-No price per kilogram, commission, income figure, loss-avoided claim, farmer identity, or buyer
-commitment. The Aethermind rulebook bans backend, database and AI code before 11 December 2026,
-12:00; this repository contains none of it. All exports (CSV, JSON, print) are generated locally
-in the browser.
+## Evidence
+
+RustyFosol shows evidence, not a verdict. It does not quote prices, income, or loss avoided.
+
+- **Measured.** Seven drying-loss rows from the PHLIL Bangladesh dataset. Harvard Dataverse (IFPRI), DOI `10.7910/DVN/5ECY83`, CC0 1.0.
+- **Published.** The 25% to over 40% post-harvest loss band for fruit and vegetables. WFP Bangladesh, hosted by the Centre for Policy Dialogue, 2025.
+- **Network.** 62 aggregation centres in Cox's Bazar and 4 in Kurigram, from WFP and FAO programme material.
+- **Simulated.** Sensors, buyers, distances, routes, and the trend series. The map is schematic, not geographic.
+
+Each row carries one label: REAL, SIMULATED, DERIVED, or ILLUSTRATIVE.
+
+## Stack
+
+React 19, TypeScript, Vite 8, Tailwind 4, and Rust. Static build. Exports are generated in the browser. No backend.
 
 ## Layout
 
 ```
-engine/                 Rust rule engine (cdylib → WASM)
-scripts/build-engine.mjs
-public/engine.wasm      committed build artifact
+engine/          Rust rule engine
+scripts/         engine build
+public/          committed WASM and icons
 src/
-  App.tsx               shell, walkthrough state, disclosure modal
-  lib/engine.ts         WASM loader, typed wrapper, JS mirror
-  data/demo.ts          measured rows, buyers, network, provenance
-  components/           primitives, charts, step header
-  steps/                the seven screens
+  steps/         the seven screens
+  components/    primitives and charts
+  lib/           WASM loader and JS mirror
+  data/          measured rows and demo fixtures
 ```
 
-## Licence
+## License
 
-Code: MIT. Data: PHLIL Bangladesh (CC0 1.0); WFP/CPD band quoted as published.
+MIT. Data: PHLIL Bangladesh (CC0 1.0). WFP/CPD band quoted as published.

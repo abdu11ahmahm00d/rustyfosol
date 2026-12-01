@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f5efe1;
+  --color-paper: #fffcf5;
+  --color-ink: #15251c;
+  --color-muted: #5d6b60;
+  --color-line: #e2d7c0;
+  --color-forest: #103c2c;
+  --color-leaf: #2c6b4f;
+  --color-gold: #b0822c;
+  --color-rust: #a24a2a;
+  --color-slate: #3d5a6c;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    background-image:
+      radial-gradient(1100px 520px at 12% -8%, rgba(44, 107, 79, 0.10), transparent 60%),
+      radial-gradient(900px 460px at 96% 4%, rgba(176, 130, 44, 0.12), transparent 62%),
+      radial-gradient(700px 700px at 60% 120%, rgba(162, 74, 42, 0.06), transparent 60%);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: rgba(44, 107, 79, 0.22);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .surface {
+    background: color-mix(in srgb, var(--color-paper) 92%, white);
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    box-shadow: 0 1px 0 rgba(21, 37, 28, 0.03), 0 18px 40px -32px rgba(21, 37, 28, 0.45);
+  }
+
+  .surface-flat {
+    background: color-mix(in srgb, var(--color-paper) 88%, white);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+  }
+
+  .label-xs {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-line), transparent);
+  }
+
+  .stamp {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(162, 74, 42, 0.55);
+    border: 1.5px solid rgba(162, 74, 42, 0.45);
+    border-radius: 4px;
+    padding: 3px 8px;
+    transform: rotate(-4deg);
+    display: inline-block;
+    user-select: none;
+  }
+
+  .ticks {
+    background-image: repeating-linear-gradient(90deg, rgba(21, 37, 28, 0.12) 0 1px, transparent 1px 22px);
+  }
+
+  .reveal {
+    animation: reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .reveal-1 {
+    animation-delay: 0.05s;
+  }
+  .reveal-2 {
+    animation-delay: 0.12s;
+  }
+  .reveal-3 {
+    animation-delay: 0.19s;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+.route-line {
+  stroke-dasharray: 7 5;
+  animation: dash 2.4s linear infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  transform-origin: center;
+  animation: pulse-ring 2.8s ease-out infinite;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-page,
+  .print-page * {
+    visibility: visible;
+  }
+  .print-page {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
